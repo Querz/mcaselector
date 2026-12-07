@@ -8,6 +8,7 @@ import com.google.gson.reflect.TypeToken;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonToken;
 import com.google.gson.stream.JsonWriter;
+import groovyjarjarantlr4.v4.runtime.misc.NotNull;
 import net.querz.mcaselector.version.mapping.minecraft.MinecraftVersion;
 import net.querz.mcaselector.version.mapping.minecraft.MinecraftVersionFile;
 import net.querz.mcaselector.version.mapping.minecraft.Report;
@@ -19,12 +20,13 @@ import java.io.Reader;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.HashSet;
+import java.util.Objects;
 import java.util.Set;
+import java.util.TreeSet;
 
 public class StructureConfig {
 
-	private final Set<StructureData> structures;
+	private final TreeSet<StructureData> structures;
 
 	private static final Gson GSON = new GsonBuilder()
 			.setPrettyPrinting()
@@ -33,10 +35,10 @@ public class StructureConfig {
 			.create();
 
 	public StructureConfig() {
-		structures = new HashSet<>();
+		structures = new TreeSet<>();
 	}
 
-	public StructureConfig(Set<StructureData> structures) {
+	public StructureConfig(TreeSet<StructureData> structures) {
 		this.structures = structures;
 	}
 
@@ -101,7 +103,7 @@ public class StructureConfig {
 			Set<String> alt,
 			@SerializedName("max_scale") Float maxScale,
 			String icon,
-			String display) {
+			String display) implements Comparable<StructureData> {
 
 		public String[] allNames() {
 			if (alt == null) {
@@ -121,6 +123,11 @@ public class StructureConfig {
 		@Override
 		public String display() {
 			return display == null ? name : display;
+		}
+
+		@Override
+		public int compareTo(StructureData o) {
+			return o == null ? 0 : name.compareTo(o.name);
 		}
 	}
 
@@ -160,7 +167,7 @@ public class StructureConfig {
 					case "display" -> display = in.nextString();
 					case "max_scale" -> maxScale = (float) in.nextDouble();
 					case "alt" -> {
-						alt = new HashSet<>();
+						alt = new TreeSet<>();
 						in.beginArray();
 						while (in.peek() != JsonToken.END_ARRAY) {
 							alt.add(in.nextString());

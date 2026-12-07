@@ -1,20 +1,41 @@
 [
   {
-    "name": "igloo",
+    "name": "abandoned_camp_forest",
     "alt": [
-      "Igloo"
+      "abandoned_camp_bamboo_jungle",
+      "abandoned_camp_birch_forest",
+      "abandoned_camp_cherry_grove",
+      "abandoned_camp_dappled_forest",
+      "abandoned_camp_flower_forest",
+      "abandoned_camp_meadow",
+      "abandoned_camp_old_growth_birch_forest",
+      "abandoned_camp_old_growth_pine_taiga",
+      "abandoned_camp_old_growth_spruce_taiga",
+      "abandoned_camp_pale_garden",
+      "abandoned_camp_savanna",
+      "abandoned_camp_snowy_taiga",
+      "abandoned_camp_sparse_jungle",
+      "abandoned_camp_swamp",
+      "abandoned_camp_taiga",
+      "abandoned_camp_windswept_forest",
+      "abandoned_camp_wooded_badlands"
     ],
-    "icon": "snowball",
-    "display": "Igloo"
+    "max_scale": 3.0,
+    "icon": "abandoned_camp",
+    "display": "Abandoned Camp"
   },
   {
-    "name": "village_taiga",
+    "name": "ancient_city",
+    "icon": "soul_lantern",
+    "display": "Ancient City"
+  },
+  {
+    "name": "bastion_remnant",
     "alt": [
-      "Village",
-      "village"
+      "Bastion_Remnant"
     ],
-    "icon": "taiga_village",
-    "display": "Taiga Village"
+    "icon": "piglin_brute",
+    "display": "Bastion Remnant"
   },
   {
     "name": "buried_treasure",
@@ -24,105 +45,6 @@
     "max_scale": 5.5,
     "icon": "chest",
     "display": "Buried Treasure"
-  },
-  {
-    "name": "trail_ruins",
-    "icon": "brush",
-    "display": "Trail Ruins"
-  },
-  {
-    "name": "jungle_pyramid",
-    "alt": [
-      "Jungle_Pyramid"
-    ],
-    "icon": "jungle_temple",
-    "display": "Jungle Temple"
-  },
-  {
-    "name": "ocean_ruin_warm",
-    "alt": [
-      "Ocean_Ruin",
-      "ocean_ruin_cold",
-      "ocean_ruin"
-    ],
-    "max_scale": 12.0,
-    "icon": "drowned",
-    "display": "Ocean Ruin"
-  },
-  {
-    "name": "nether_fossil",
-    "alt": [
-      "Nether_Fossil"
-    ],
-    "max_scale": 1.2,
-    "icon": "skull",
-    "display": "Nether Fossil"
-  },
-  {
-    "name": "mineshaft",
-    "alt": [
-      "Mineshaft",
-      "mineshaft_mesa"
-    ],
-    "max_scale": 3.0,
-    "icon": "chest_minecart",
-    "display": "Mineshaft"
-  },
-  {
-    "name": "village_snowy",
-    "alt": [
-      "Village",
-      "village"
-    ],
-    "icon": "snowy_village",
-    "display": "Snowy Village"
-  },
-  {
-    "name": "swamp_hut",
-    "alt": [
-      "Swamp_Hut"
-    ],
-    "icon": "swamp_hut",
-    "display": "Swamp Hut"
-  },
-  {
-    "name": "ancient_city",
-    "icon": "soul_lantern",
-    "display": "Ancient City"
-  },
-  {
-    "name": "village_plains",
-    "alt": [
-      "Village",
-      "village"
-    ],
-    "icon": "plains_village",
-    "display": "Plains Village"
-  },
-  {
-    "name": "monument",
-    "alt": [
-      "Monument"
-    ],
-    "icon": "ocean_monument",
-    "display": "Ocean Monument"
-  },
-  {
-    "name": "fortress",
-    "alt": [
-      "Fortress"
-    ],
-    "icon": "blaze",
-    "display": "Fortress"
-  },
-  {
-    "name": "village_desert",
-    "alt": [
-      "Village",
-      "village"
-    ],
-    "icon": "desert_village",
-    "display": "Desert Village"
   },
   {
     "name": "desert_pyramid",
@@ -142,12 +64,74 @@
     "display": "End City"
   },
   {
+    "name": "fortress",
+    "alt": [
+      "Fortress"
+    ],
+    "icon": "blaze",
+    "display": "Fortress"
+  },
+  {
+    "name": "igloo",
+    "alt": [
+      "Igloo"
+    ],
+    "icon": "snowball",
+    "display": "Igloo"
+  },
+  {
+    "name": "jungle_pyramid",
+    "alt": [
+      "Jungle_Pyramid"
+    ],
+    "icon": "jungle_temple",
+    "display": "Jungle Temple"
+  },
+  {
     "name": "mansion",
     "alt": [
       "Mansion"
     ],
     "icon": "woodland_mansion",
     "display": "Woodland Mansion"
+  },
+  {
+    "name": "mineshaft",
+    "alt": [
+      "Mineshaft",
+      "mineshaft_mesa"
+    ],
+    "max_scale": 3.0,
+    "icon": "chest_minecart",
+    "display": "Mineshaft"
+  },
+  {
+    "name": "monument",
+    "alt": [
+      "Monument"
+    ],
+    "icon": "ocean_monument",
+    "display": "Ocean Monument"
+  },
+  {
+    "name": "nether_fossil",
+    "alt": [
+      "Nether_Fossil"
+    ],
+    "max_scale": 1.2,
+    "icon": "skull",
+    "display": "Nether Fossil"
+  },
+  {
+    "name": "ocean_ruin_warm",
+    "alt": [
+      "Ocean_Ruin",
+      "ocean_ruin",
+      "ocean_ruin_cold"
+    ],
+    "max_scale": 12.0,
+    "icon": "drowned",
+    "display": "Ocean Ruin"
   },
   {
     "name": "pillager_outpost",
@@ -160,17 +144,27 @@
   {
     "name": "ruined_portal",
     "alt": [
-      "ruined_portal_nether",
+      "Ruined_Portal",
       "ruined_portal_desert",
       "ruined_portal_jungle",
       "ruined_portal_mountain",
+      "ruined_portal_nether",
       "ruined_portal_ocean",
-      "ruined_portal_swamp",
-      "Ruined_Portal"
+      "ruined_portal_swamp"
     ],
     "max_scale": 10.0,
     "icon": "nether_portal",
     "display": "Nether Portal"
+  },
+  {
+    "name": "shipwreck",
+    "alt": [
+      "Shipwreck",
+      "shipwreck_beached"
+    ],
+    "max_scale": 10.8,
+    "icon": "boat",
+    "display": "Shipwreck"
   },
   {
     "name": "stronghold",
@@ -181,19 +175,40 @@
     "display": "Stronghold"
   },
   {
-    "name": "shipwreck",
+    "name": "swamp_hut",
     "alt": [
-      "shipwreck_beached",
-      "Shipwreck"
+      "Swamp_Hut"
     ],
-    "max_scale": 10.8,
-    "icon": "boat",
-    "display": "Shipwreck"
+    "icon": "swamp_hut",
+    "display": "Swamp Hut"
+  },
+  {
+    "name": "trail_ruins",
+    "icon": "brush",
+    "display": "Trail Ruins"
   },
   {
     "name": "trial_chambers",
     "icon": "trial_chambers",
     "display": "Trial Chambers"
+  },
+  {
+    "name": "village_desert",
+    "alt": [
+      "Village",
+      "village"
+    ],
+    "icon": "desert_village",
+    "display": "Desert Village"
+  },
+  {
+    "name": "village_plains",
+    "alt": [
+      "Village",
+      "village"
+    ],
+    "icon": "plains_village",
+    "display": "Plains Village"
   },
   {
     "name": "village_savanna",
@@ -205,36 +220,21 @@
     "display": "Savanna Village"
   },
   {
-    "name": "bastion_remnant",
+    "name": "village_snowy",
     "alt": [
-      "Bastion_Remnant"
+      "Village",
+      "village"
     ],
-    "icon": "piglin_brute",
-    "display": "Bastion Remnant"
+    "icon": "snowy_village",
+    "display": "Snowy Village"
   },
   {
-    "name": "abandoned_camp_forest",
+    "name": "village_taiga",
     "alt": [
-      "abandoned_camp_pale_garden",
-      "abandoned_camp_bamboo_jungle",
-      "abandoned_camp_old_growth_pine_taiga",
-      "abandoned_camp_sparse_jungle",
-      "abandoned_camp_cherry_grove",
-      "abandoned_camp_swamp",
-      "abandoned_camp_dappled_forest",
-      "abandoned_camp_snowy_taiga",
-      "abandoned_camp_birch_forest",
-      "abandoned_camp_savanna",
-      "abandoned_camp_meadow",
-      "abandoned_camp_taiga",
-      "abandoned_camp_windswept_forest",
-      "abandoned_camp_old_growth_birch_forest",
-      "abandoned_camp_wooded_badlands",
-      "abandoned_camp_old_growth_spruce_taiga",
-      "abandoned_camp_flower_forest"
+      "Village",
+      "village"
     ],
-    "max_scale": 3.0,
-    "icon": "abandoned_camp",
-    "display": "Abandoned Camp"
+    "icon": "taiga_village",
+    "display": "Taiga Village"
   }
 ]
