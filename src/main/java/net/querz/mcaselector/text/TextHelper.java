@@ -154,7 +154,7 @@ public final class TextHelper {
 			} else if (current == split) {
 				if (!escaped) {
 					result.add(s.substring(start, i));
-					start = ++i;
+					start = i + 1;
 					continue;
 				}
 				s.deleteCharAt(--i);
@@ -163,7 +163,10 @@ public final class TextHelper {
 				throw new ParseException("invalid escape sequence", s.toString(), i);
 			}
 		}
-		if (start < s.length() - 1) {
+		if (escaped) {
+			throw new ParseException("dangling escape character", s.toString(), s.length() - 1);
+		}
+		if (start < s.length()) {
 			result.add(s.substring(start));
 		}
 		return result.toArray(new String[0]);
