@@ -14,6 +14,7 @@ import java.io.RandomAccessFile;
 import java.lang.reflect.Method;
 import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
@@ -96,27 +97,37 @@ public abstract class MCAFile<T extends Chunk> {
 
 	// returns false if no chunk was saved and the file only consists of the mca header
 	public boolean saveWithTempFile(File dest) throws IOException {
-		File tempFile = File.createTempFile(dest.getName(), null, null);
-		boolean result;
-		try (RandomAccessFile raf = new RandomAccessFile(tempFile, "rw")) {
-			result = save(raf);
+		File parentDir = dest.getAbsoluteFile().getParentFile();
+		if (parentDir != null) {
+			Files.createDirectories(parentDir.toPath());
 		}
-		if (!result) {
-			if (dest.exists()) {
-				if (dest.delete()) {
-					LOGGER.debug("deleted empty region file {}", dest);
-				} else {
-					LOGGER.warn("failed to delete empty region file {}", dest);
+		File tempFile = File.createTempFile(dest.getName() + ".tmp.", null, parentDir);
+		try {
+			boolean result;
+			try (RandomAccessFile raf = new RandomAccessFile(tempFile, "rw")) {
+				result = save(raf);
+			}
+			if (!result) {
+				if (dest.exists()) {
+					if (dest.delete()) {
+						LOGGER.debug("deleted empty region file {}", dest);
+					} else {
+						LOGGER.warn("failed to delete empty region file {}", dest);
+					}
+				}
+			} else {
+				try {
+					Files.move(tempFile.toPath(), dest.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+				} catch (AtomicMoveNotSupportedException e) {
+					Files.move(tempFile.toPath(), dest.toPath(), StandardCopyOption.REPLACE_EXISTING);
 				}
 			}
-
-			if (!tempFile.delete()) {
+			return result;
+		} finally {
+			if (tempFile.exists() && !tempFile.delete()) {
 				LOGGER.warn("failed to delete temp file {}", tempFile);
 			}
-		} else {
-			Files.move(tempFile.toPath(), dest.toPath(), StandardCopyOption.REPLACE_EXISTING);
 		}
-		return result;
 	}
 
 	public boolean save(RandomAccessFile raf) throws IOException {
