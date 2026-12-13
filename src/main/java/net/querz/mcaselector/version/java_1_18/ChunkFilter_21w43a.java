@@ -437,7 +437,7 @@ public class ChunkFilter_21w43a {
 				ListTag newBiomePalette = new ListTag();
 				newBiomePalette.addString(biome.name());
 				biomes.put("palette", newBiomePalette);
-				biomes.putLongArray("data", new long[1]);
+				biomes.remove("data");
 			}
 		}
 
@@ -453,7 +453,6 @@ public class ChunkFilter_21w43a {
 				ListTag newBiomePalette = new ListTag();
 				newBiomePalette.addString(biome.name());
 				biomes.put("palette", newBiomePalette);
-				biomes.putLongArray("data", new long[1]);
 				section.put("biomes", biomes);
 			}
 		}

@@ -35,12 +35,12 @@ public final class TextHelper {
 	// parses a duration string and returns the duration in seconds
 	public static long parseDuration(String d) {
 		boolean result = false;
-		int duration = 0;
+		long duration = 0L;
 		List<String> elements = new ArrayList<>();
 		for (Map.Entry<Pattern, Long> entry : DURATION_REGEXP.entrySet()) {
 			Matcher m = entry.getKey().matcher(d);
 			if (m.find()) {
-				duration += (int) (Long.parseLong(m.group("data")) * entry.getValue());
+				duration += Long.parseLong(m.group("data")) * entry.getValue();
 				result = true;
 
 				elements.add(d.substring(m.start(), m.end()));
@@ -52,7 +52,7 @@ public final class TextHelper {
 
 		String remains = d;
 		for (String element : elements) {
-			remains = remains.replaceFirst(element, "");
+			remains = remains.replaceFirst(Pattern.quote(element), "");
 		}
 		remains = remains.trim();
 		if (!remains.isEmpty()) {
