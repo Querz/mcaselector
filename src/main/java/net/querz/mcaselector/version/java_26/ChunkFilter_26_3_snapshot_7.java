@@ -37,7 +37,7 @@ public class ChunkFilter_26_3_snapshot_7 {
 					if (palette == null) {
 						continue;
 					}
-					for (CompoundTag p : palette.iterateType(CompoundTag.class)) {
+					for (Tag p : palette) {
 						if (name.equals(Helper.getBlockID(p, null))) {
 							c++;
 							continue nameLoop;
@@ -61,7 +61,7 @@ public class ChunkFilter_26_3_snapshot_7 {
 					if (palette == null) {
 						continue;
 					}
-					for (CompoundTag p : palette.iterateType(CompoundTag.class)) {
+					for (Tag p : palette) {
 						if (name.equals(Helper.getBlockID(p, null))) {
 							return true;
 						}
@@ -214,7 +214,7 @@ public class ChunkFilter_26_3_snapshot_7 {
 				}
 
 				for (int i = 0; i < palette.size(); i++) {
-					CompoundTag blockState = palette.getCompound(i);
+					Tag blockState = palette.get(i);
 					String name = Helper.getBlockID(blockState, null);
 					if (name == null) {
 						continue;
@@ -224,7 +224,7 @@ public class ChunkFilter_26_3_snapshot_7 {
 						if (name.equals(block)) {
 							// count blocks of this type
 							for (int k = 0; k < 4096; k++) {
-								if (blockState == getBlockAt(k, blockStates, palette)) {
+								if (blockState == getBlockTagAt(k, blockStates, palette)) {
 									result++;
 								}
 							}
@@ -503,7 +503,7 @@ public class ChunkFilter_26_3_snapshot_7 {
 				if (palette == null) {
 					continue;
 				}
-				for (CompoundTag p : palette.iterateType(CompoundTag.class)) {
+				for (Tag p : palette) {
 					String n;
 					if ((n = Helper.getBlockID(p, null)) != null) {
 						if (!names.contains(n)) {
