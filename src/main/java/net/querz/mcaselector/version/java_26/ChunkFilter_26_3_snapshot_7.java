@@ -209,7 +209,7 @@ public class ChunkFilter_26_3_snapshot_7 {
 			for (CompoundTag section : sections.iterateType(CompoundTag.class)) {
 				ListTag palette = Helper.tagFromCompound(Helper.tagFromCompound(section, "block_states"), "palette");
 				long[] blockStates = Helper.longArrayFromCompound(Helper.tagFromCompound(section, "block_states"), "data");
-				if (palette == null || blockStates == null) {
+				if (palette == null || (blockStates == null && palette.size() != 1)) {
 					continue;
 				}
 
@@ -222,6 +222,11 @@ public class ChunkFilter_26_3_snapshot_7 {
 
 					for (String block : blocks) {
 						if (name.equals(block)) {
+							// A uniform section needs no packed indices.
+							if (palette.size() == 1) {
+								result += 4096;
+								break;
+							}
 							// count blocks of this type
 							for (int k = 0; k < 4096; k++) {
 								if (blockState == getBlockTagAt(k, blockStates, palette)) {
