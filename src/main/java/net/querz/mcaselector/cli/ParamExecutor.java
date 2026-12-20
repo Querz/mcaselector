@@ -797,7 +797,12 @@ public final class ParamExecutor {
 			future.run();
 		});
 		runBefore(query);
-		SelectFilterJob.selectFilter(query, selectionData, radius, selection::merge, progress, true);
+		SelectFilterJob.selectFilter(query, selectionData, radius, partial -> {
+			// Region jobs run in parallel and share this non-thread-safe result.
+			synchronized (selection) {
+				selection.merge(partial);
+			}
+		}, progress, true);
 	}
 
 	private void export(FutureTask<Boolean> future) throws ParseException {
