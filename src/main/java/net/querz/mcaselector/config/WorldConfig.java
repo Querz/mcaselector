@@ -99,10 +99,6 @@ public class WorldConfig extends Config {
 		this.worldUUID = UUID.nameUUIDFromBytes(worldDirs.getRegion().getAbsolutePath().getBytes());
 		setCacheDir(BASE_CACHE_DIR);
 		this.regionDir = worldDirs.getRegion();
-		this.zoomLevelCacheDirs = new File[Bits.lsbPosition(MAX_ZOOM_LEVEL) + 1];
-		for (int i = MAX_ZOOM_LEVEL; i > 0; i >>= 1) {
-			this.zoomLevelCacheDirs[Bits.lsbPosition(i)] = new File(cacheDir, "" + i);
-		}
 	}
 
 	public WorldDirectories getWorldDirs() {
@@ -132,6 +128,10 @@ public class WorldConfig extends Config {
 	public void setCacheDir(File cacheDir) {
 		this.cacheDir = new File(cacheDir, worldUUID.toString().replace("-", ""));
 		this.cacheDBDir = new File(cacheDir, "cache");
+		zoomLevelCacheDirs = new File[Bits.lsbPosition(MAX_ZOOM_LEVEL) + 1];
+		for (int i = MAX_ZOOM_LEVEL; i > 0; i >>= 1) {
+			zoomLevelCacheDirs[Bits.lsbPosition(i)] = new File(this.cacheDir, "" + i);
+		}
 	}
 
 	public List<File> getDimensionDirectories() {
@@ -289,10 +289,6 @@ public class WorldConfig extends Config {
 		cfg.worldDirs = worldDirectories;
 		cfg.dimensionDirectories = dimensionDirectories;
 		cfg.setCacheDir(BASE_CACHE_DIR);
-		cfg.zoomLevelCacheDirs = new File[Bits.lsbPosition(MAX_ZOOM_LEVEL) + 1];
-		for (int i = MAX_ZOOM_LEVEL; i > 0; i >>= 1) {
-			cfg.zoomLevelCacheDirs[Bits.lsbPosition(i)] = new File(cfg.cacheDir, "" + i);
-		}
 
 		return cfg;
 	}
