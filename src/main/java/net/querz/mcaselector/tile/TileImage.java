@@ -133,7 +133,8 @@ public final class TileImage {
 	public static Image generateImage(RegionMCAFile mcaFile, int scale) {
 
 		int size = Tile.SIZE / scale;
-		int chunkSize = Tile.CHUNK_SIZE / scale;
+		// When one pixel spans multiple chunks, sample only the chunk at its origin.
+		int chunkStep = Math.max(1, scale / Tile.CHUNK_SIZE);
 		int pixels = Tile.PIXELS / (scale * scale);
 
 		try {
@@ -145,8 +146,8 @@ public final class TileImage {
 			short[] terrainHeights = new short[pixels];
 			short[] waterHeights = ConfigProvider.WORLD.getShade() && ConfigProvider.WORLD.getShadeWater() && !ConfigProvider.WORLD.getRenderCaves() ? new short[pixels] : null;
 
-			for (int cx = 0; cx < Tile.SIZE_IN_CHUNKS; cx++) {
-				for (int cz = 0; cz < Tile.SIZE_IN_CHUNKS; cz++) {
+			for (int cx = 0; cx < Tile.SIZE_IN_CHUNKS; cx += chunkStep) {
+				for (int cz = 0; cz < Tile.SIZE_IN_CHUNKS; cz += chunkStep) {
 					int index = cz  * Tile.SIZE_IN_CHUNKS + cx;
 
 					Chunk data = mcaFile.getChunk(index);
@@ -155,7 +156,8 @@ public final class TileImage {
 						continue;
 					}
 
-					drawChunkImage(data, cx * chunkSize, cz * chunkSize, scale, pixelBuffer, waterPixels, terrainHeights, waterHeights);
+					drawChunkImage(data, cx * Tile.CHUNK_SIZE / scale, cz * Tile.CHUNK_SIZE / scale,
+						scale, pixelBuffer, waterPixels, terrainHeights, waterHeights);
 				}
 			}
 
