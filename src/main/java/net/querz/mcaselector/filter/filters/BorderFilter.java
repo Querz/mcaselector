@@ -13,6 +13,7 @@ import net.querz.mcaselector.io.mca.RegionMCAFile;
 import net.querz.mcaselector.util.point.Point2i;
 import net.querz.mcaselector.version.ChunkFilter;
 import net.querz.mcaselector.version.VersionHandler;
+import net.querz.mcaselector.version.mapping.registry.StatusRegistry.StatusIdentifier;
 import net.querz.nbt.StringTag;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -21,6 +22,7 @@ import java.io.IOException;
 public class BorderFilter extends IntFilter {
 
 	private static final Logger LOGGER = LogManager.getLogger(BorderFilter.class);
+	private static final StatusIdentifier FULL = new StatusIdentifier("full");
 
 	protected final Object regionBufferLock;
 	protected Long2ObjectSortedMap<RegionMCAFile> regionBuffer;
@@ -44,7 +46,7 @@ public class BorderFilter extends IntFilter {
 
 		ChunkFilter.Status filter = VersionHandler.getImpl(data, ChunkFilter.Status.class);
 		StringTag tag = filter.getStatus(data);
-		if (tag == null || !tag.getValue().equals("full")) {
+		if (tag == null || !FULL.equals(tag.getValue())) {
 			return 9;
 		}
 
