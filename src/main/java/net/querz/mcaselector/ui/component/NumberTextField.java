@@ -20,7 +20,7 @@ public class NumberTextField extends TextField {
 				valueProperty.set(0);
 			} else {
 				try {
-					long value = Integer.parseInt(n);
+					long value = Long.parseLong(n);
 					if (value < min) {
 						value = min;
 					} else if (value > max) {
@@ -44,7 +44,7 @@ public class NumberTextField extends TextField {
 			}
 		});
 		valueProperty.addListener((v, o, n) -> {
-			if (n.intValue() == 0) {
+			if (n.longValue() == 0) {
 				setText("");
 			} else {
 				setText(n + "");
