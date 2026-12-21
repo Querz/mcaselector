@@ -8,6 +8,7 @@ import net.querz.mcaselector.util.range.Range;
 import net.querz.mcaselector.selection.ChunkSet;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import java.io.EOFException;
 import java.io.File;
 import java.io.IOException;
 import java.io.RandomAccessFile;
@@ -187,6 +188,7 @@ public abstract class MCAFile<T extends Chunk> {
 		// rafTmp if on the new file
 		try (RandomAccessFile rafTmp = new RandomAccessFile(tmpFile, "rw");
 		     RandomAccessFile source = new RandomAccessFile(file, "r")) {
+			long sourceLength = source.length();
 			// loop over all offsets, readHeader the raw byte data (complete sections) and write it to new file
 			for (int i = 0; i < offsets.length; i++) {
 				// don't do anything if this chunk is empty
@@ -209,10 +211,22 @@ public abstract class MCAFile<T extends Chunk> {
 				rafTmp.writeInt(timestamps[i]);
 
 				// copy chunk data to tmp file
-				source.seek(offsets[i] * 4096L);
+				long start = offsets[i] * 4096L;
+				source.seek(start);
 				rafTmp.seek(globalOffset * 4096L);
 				byte[] data = new byte[sectors * 4096];
-				source.readFully(data);
+				long remaining = sourceLength - start;
+				if (remaining < Integer.BYTES) {
+					throw new EOFException("missing chunk length at offset " + start);
+				}
+				source.readFully(data, 0, (int) Math.min(remaining, data.length));
+				// Some writers omit the final sector's padding. Only zero-fill after a complete record.
+				if (remaining < data.length) {
+					int length = ByteBuffer.wrap(data).getInt();
+					if (length < 1 || length > remaining - Integer.BYTES) {
+						throw new EOFException("incomplete chunk at offset " + start);
+					}
+				}
 				rafTmp.write(data);
 
 				// keep MCAFile information up to date
