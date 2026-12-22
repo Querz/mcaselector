@@ -62,6 +62,21 @@ public class ChunkFilter_15w32a {
 		return map;
 	});
 
+	// Numeric Anvil sections store the upper four bits of each ID in Add.
+	// Even positions use the low nibble, just like the Data array.
+	private static short blockID(byte[] blocks, byte[] add, int index) {
+		int id = blocks[index] & 0xFF;
+		if (add != null) {
+			// A truncated array cannot establish which IDs are vanilla.
+			if (add.length * 2 != blocks.length) {
+				return -1;
+			}
+			int high = (add[index >> 1] >> ((index & 1) * 4)) & 0xF;
+			id |= high << 8;
+		}
+		return (short) id;
+	}
+
 	private record BlockData(int id, Set<Byte> data) {
 
 		@Override
@@ -163,8 +178,9 @@ public class ChunkFilter_15w32a {
 						continue;
 					}
 
+					byte[] add = Helper.byteArrayFromCompound(t, "Add");
 					for (int i = 0; i < blocks.length; i++) {
-						short b = (short) (blocks[i] & 0xFF);
+						short b = blockID(blocks, add, i);
 						for (BlockData d : bd) {
 							if (d.id == b) {
 								byte dataByte = (byte) (i % 2 == 0 ? blockData[i / 2] & 0x0F : (blockData[i / 2] >> 4) & 0x0F);
@@ -202,8 +218,9 @@ public class ChunkFilter_15w32a {
 						continue;
 					}
 
+					byte[] add = Helper.byteArrayFromCompound(t, "Add");
 					for (int i = 0; i < blocks.length; i++) {
-						short b = (short) (blocks[i] & 0xFF);
+						short b = blockID(blocks, add, i);
 						for (BlockData d : bd) {
 							if (d.id == b) {
 								byte dataByte = (byte) (i % 2 == 0 ? blockData[i / 2] & 0x0F : (blockData[i / 2] >> 4) & 0x0F);
@@ -256,6 +273,7 @@ public class ChunkFilter_15w32a {
 			}
 
 			for (CompoundTag section : sections.iterateType(CompoundTag.class)) {
+				byte[] add = Helper.byteArrayFromCompound(section, "Add");
 				for (Map.Entry<String, ChunkFilter.BlockReplaceData> entry : replace.entrySet()) {
 					BlockData[] bd = mapping.get(entry.getKey());
 					BlockData bdr = mapping.get(entry.getValue().getName(dataVersion))[0];
@@ -265,10 +283,11 @@ public class ChunkFilter_15w32a {
 
 					blockLoop:
 					for (int i = 0; i < blocks.length; i++) {
+						short id = blockID(blocks, add, i);
 						byte dataByte = blockData[i / 2];
 						byte dataBits = (byte) (i % 2 == 0 ? dataByte & 0x0F : (dataByte >> 4) & 0x0F);
 						for (BlockData d : bd) {
-							if (d.id == (blocks[i] & 0xFF) && d.data.contains(dataBits)) {
+							if (d.id == id && d.data.contains(dataBits)) {
 								blocks[i] = (byte) bdr.id;
 								byte newDataBits = bdr.data.iterator().next();
 								blockData[i / 2] = (byte) (i % 2 == 0 ? (dataByte & 0xF0) + newDataBits : (dataByte & 0x0F) + (newDataBits << 4));
@@ -329,12 +348,13 @@ public class ChunkFilter_15w32a {
 						continue;
 					}
 
+					byte[] add = Helper.byteArrayFromCompound(section, "Add");
 					for (int i = 0; i < blockIDs.length; i++) {
-						int blockID = blockIDs[i] & 0xFF;
+						short id = blockID(blockIDs, add, i);
 						byte dataByte = blockIDsData[i / 2];
 						byte dataBits = (byte) (i % 2 == 0 ? dataByte & 0x0F : (dataByte >> 4) & 0x0F);
 						for (BlockData bd : blockData) {
-							if (blockID == bd.id && bd.data.contains(dataBits)) {
+							if (id == bd.id && bd.data.contains(dataBits)) {
 								result++;
 							}
 						}
@@ -369,9 +389,10 @@ public class ChunkFilter_15w32a {
 							continue;
 						}
 
+						byte[] add = Helper.byteArrayFromCompound(section, "Add");
 						for (int cy = 16 - 1; cy >= 0; cy--) {
 							int index = cy * 256 + cz * 16 + cx;
-							if (!isEmpty(blocks[index])) {
+							if (!isEmpty(blockID(blocks, add, index))) {
 								totalHeight += height.intValue() * 16 + cy;
 								continue zLoop;
 							}
@@ -422,9 +443,10 @@ public class ChunkFilter_15w32a {
 					continue;
 				}
 
+				byte[] add = Helper.byteArrayFromCompound(t, "Add");
 				blockLoop:
 				for (int i = 0; i < blockBytes.length; i++) {
-					short b = (short) (blockBytes[i] & 0xFF);
+					short b = blockID(blockBytes, add, i);
 					for (BlockData d : blockData) {
 						if (b == d.id) {
 							byte dataByte = (byte) (i % 2 == 0 ? dataBits[i / 2] & 0x0F : (dataBits[i / 2] >> 4) & 0x0F);
@@ -1018,6 +1040,7 @@ public class ChunkFilter_15w32a {
 			}
 
 			byte[][] blocksArray = new byte[16][];
+			byte[][] addArray = new byte[16][];
 			for (CompoundTag s : sections.iterateType(CompoundTag.class)) {
 				if (!s.containsKey("Blocks")) {
 					continue;
@@ -1026,6 +1049,7 @@ public class ChunkFilter_15w32a {
 				byte[] b = Helper.byteArrayFromCompound(s, "Blocks");
 				if (y >= 0 && y < 16 && b != null) {
 					blocksArray[y] = b;
+					addArray[y] = Helper.byteArrayFromCompound(s, "Add");
 				}
 			}
 
@@ -1042,7 +1066,7 @@ public class ChunkFilter_15w32a {
 						}
 						for (int cy = 15; cy >= 0; cy--) {
 							int index = cy * 256 + cz * 16 + cx;
-							short block = (short) (blocks[index] & 0xFF);
+							short block = blockID(blocks, addArray[i], index);
 							if (matcher.test(block)) {
 								heightmap[cz * 16 + cx] = i * 16 + cy + 1;
 								continue loop;
