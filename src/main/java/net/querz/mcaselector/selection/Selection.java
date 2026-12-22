@@ -640,29 +640,32 @@ public class Selection implements Serializable, Iterable<Long2ObjectMap.Entry<Ch
 	}
 
 	public void addRadius(int radius, Selection bounds) {
+		if (radius == 0) {
+			return;
+		}
+
+		// Adding chunks can rehash the region map and change a later region's
+		// ChunkSet. Freeze both the keys and the original centers before writing.
+		Long2ObjectOpenHashMap<ChunkSet> centers = new Long2ObjectOpenHashMap<>(selection.size());
 		for (Long2ObjectMap.Entry<ChunkSet> entry : selection.long2ObjectEntrySet()) {
-			// if the entry is already fully selected we only need to loop over the edges
+			centers.put(entry.getLongKey(), cloneValue(entry.getValue()));
+		}
+
+		for (Long2ObjectMap.Entry<ChunkSet> entry : centers.long2ObjectEntrySet()) {
+			Point2i origin = new Point2i(entry.getLongKey()).regionToChunk();
 			if (entry.getValue() == null) {
+				// Only the edges of a full region can extend the result.
 				for (int x = 0; x < 32; x++) {
-					Point2i center = new Point2i(x, 0).add(new Point2i(entry.getLongKey()).regionToChunk());
-					addRadius(center, radius, bounds);
-					center = new Point2i(x, 31).add(new Point2i(entry.getLongKey()).regionToChunk());
-					addRadius(center, radius, bounds);
+					addRadius(origin.add(x, 0), radius, bounds);
+					addRadius(origin.add(x, 31), radius, bounds);
 				}
 				for (int z = 1; z < 31; z++) {
-					Point2i center = new Point2i(0, z).add(new Point2i(entry.getLongKey()).regionToChunk());
-					addRadius(center, radius, bounds);
-					center = new Point2i(31, z).add(new Point2i(entry.getLongKey()).regionToChunk());
-					addRadius(center, radius, bounds);
+					addRadius(origin.add(0, z), radius, bounds);
+					addRadius(origin.add(31, z), radius, bounds);
 				}
 			} else {
-				// make sure to loop over a clone of the ChunkSet, so we don't apply a radius on chunks that were not originally selected
-				for (int i : entry.getValue().clone()) {
-					// only apply radius if this chunk is adjacent to selected chunks
-
-					// calculate the chunk location
-					Point2i center = new Point2i(i).add(new Point2i(entry.getLongKey()).regionToChunk());
-					addRadius(center, radius, bounds);
+				for (int i : entry.getValue()) {
+					addRadius(origin.add(new Point2i(i)), radius, bounds);
 				}
 			}
 		}
