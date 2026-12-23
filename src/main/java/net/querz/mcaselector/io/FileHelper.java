@@ -41,6 +41,8 @@ public final class FileHelper {
 	public static final Pattern DAT_REGION_GROUP_PATTERN = Pattern.compile("^r\\.(?<regionX>-?\\d+)\\.(?<regionZ>-?\\d+)\\.dat$");
 	public static final Pattern CACHE_REGION_GROUP_PATTERN = Pattern.compile("^r\\.(?<regionX>-?\\d+)\\.(?<regionZ>-?\\d+)\\.png$");
 
+	private static final Pattern DIMENSION_FOLDER_PATTERN = Pattern.compile("^DIM-?\\d+$");
+
 	private static final Map<String, String> lastOpenedDirectoryMap = new HashMap<>();
 
 	private FileHelper() {}
@@ -322,8 +324,12 @@ public final class FileHelper {
 			result.add(end);
 		}
 
-		// detect custom dimensions in root dir with format "DIM-<ID>"
-		File[] customDimensions = dir.listFiles((d, name) -> !name.equals("DIM-1") && !name.equals("DIM1") && name.matches("^DIM-?\\d+$") && isValidDimension(d));
+		// check each numbered dimension for its own region files
+		File[] customDimensions = dir.listFiles(file -> {
+			String name = file.getName();
+			return !name.equals("DIM-1") && !name.equals("DIM1")
+					&& DIMENSION_FOLDER_PATTERN.matcher(name).matches() && isValidDimension(file);
+		});
 		if (customDimensions != null) {
 			result.addAll(Arrays.asList(customDimensions));
 		}
