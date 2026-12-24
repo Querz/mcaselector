@@ -74,7 +74,7 @@ public class ChunkFilter_18w06a {
 			CompoundTag level = Helper.levelFromRoot(Helper.getRegion(data));
 			if (level != null) {
 				int[] biomes = new int[256];
-				Arrays.fill(biomes, (byte) biome.id());
+				Arrays.fill(biomes, biome.id());
 				level.putIntArray("Biomes", biomes);
 			}
 		}
