@@ -17,7 +17,6 @@ import javafx.util.converter.LongStringConverter;
 import net.querz.mcaselector.io.FileHelper;
 import net.querz.mcaselector.text.Translation;
 import net.querz.mcaselector.ui.component.NBTTreeView;
-import net.querz.mcaselector.util.math.Bits;
 import java.lang.reflect.Array;
 import java.util.Objects;
 import java.util.Optional;
@@ -30,7 +29,7 @@ public class EditArrayDialog extends Dialog<NBTTreeView.EditArrayResult> {
 	private static final Image editIcon = FileHelper.getIconFromResources("img/edit");
 
 	private final Object handle;
-	private int[] values;
+	private PackedArray packed;
 
 	@SuppressWarnings({"unchecked", "SuspiciousSystemArraycopy"})
 	public EditArrayDialog(Object array, Stage stage) {
@@ -80,8 +79,7 @@ public class EditArrayDialog extends Dialog<NBTTreeView.EditArrayResult> {
 			if (table.getSelectionModel().getSelectedItems() != null) {
 				if (table.getSelectionModel().getSelectedItems().size() > 1) {
 					long min = 0, max = 0;
-					BitCount b = bits.getSelectionModel().getSelectedItem();
-					if (b == null || b == BitCount.NONE) {
+					if (packed == null) {
 						switch (handle) {
 							case byte[] ignored -> {
 								min = Byte.MIN_VALUE;
@@ -98,7 +96,7 @@ public class EditArrayDialog extends Dialog<NBTTreeView.EditArrayResult> {
 							default -> {}
 						}
 					} else {
-						max = b.bits == 1 ? 1 : (long) Math.pow(2, b.bits);
+						max = packed.maxValue();
 					}
 					Optional<Long> n = new RequestNumberDialog(stage, Translation.DIALOG_REQUEST_NUMBER_TITLE_ENTER_NUMBER, min, max).showAndWait();
 					n.ifPresent(v -> table.getSelectionModel().getSelectedItems().forEach(r -> r.setValue(v)));
@@ -218,16 +216,11 @@ public class EditArrayDialog extends Dialog<NBTTreeView.EditArrayResult> {
 				@Override
 				public Long fromString(String s) {
 					try {
-						long l = super.fromString(s);
-						if (bits.getValue() != BitCount.NONE) {
-							int max = (int) Math.pow(2, bits.getValue().bits);
-							if (l < max && l >= 0) {
-								return l;
-							} else {
-								return null;
-							}
+						Long value = super.fromString(s);
+						if (value == null || (packed != null && (value < 0 || value > packed.maxValue()))) {
+							return null;
 						}
-						return l;
+						return value;
 					} catch (NumberFormatException ex) {
 						return null;
 					}
@@ -257,37 +250,9 @@ public class EditArrayDialog extends Dialog<NBTTreeView.EditArrayResult> {
 	}
 
 	private void loadBitValues(BitCount bits) {
-		if (bits != BitCount.NONE) {
-			if (overlapping.isSelected()) {
-				long[] la = (long[]) handle;
-				int bitValuesLength = (int) (64D / bits.bits * la.length);
-				values = new int[bitValuesLength];
-				for (int i = 0; i < bitValuesLength; i++) {
-					double blockStatesIndex = i / ((double) bitValuesLength / la.length);
-					int longIndex = (int) blockStatesIndex;
-					int startBit = (int) ((blockStatesIndex - Math.floor(blockStatesIndex)) * 64D);
-					if (startBit + bits.bits > 64) {
-						long prev = Bits.bitRange(la[longIndex], startBit, 64);
-						long next = Bits.bitRange(la[longIndex + 1], 0, startBit + bits.bits - 64);
-						values[i] = (int) ((next << 64 - startBit) + prev);
-					} else {
-						values[i] = (int) Bits.bitRange(la[longIndex], startBit, startBit + bits.bits);
-					}
-				}
-			} else {
-				long[] la = (long[]) handle;
-				int indicesPerLong = Math.floorDiv(64, bits.bits);
-				int bitValuesLength = la.length * indicesPerLong;
-				values = new int[bitValuesLength];
-				for (int i = 0; i < bitValuesLength; i++) {
-					int blockStatesIndex = i / indicesPerLong;
-					int startBit = (i % indicesPerLong) * bits.bits;
-					values[i] = (int) Bits.bitRange(la[blockStatesIndex], startBit, startBit + bits.bits);
-				}
-			}
-		} else {
-			values = null;
-		}
+		packed = bits == null || bits == BitCount.NONE
+			? null
+			: new PackedArray((long[]) handle, bits.bits, overlapping.isSelected());
 	}
 
 	private void createRows() {
@@ -300,13 +265,13 @@ public class EditArrayDialog extends Dialog<NBTTreeView.EditArrayResult> {
 				table.getItems().add(new Row(i, ia[i]));
 			}
 		} else if (handle instanceof long[] la) {
-			if (bits.getValue() == BitCount.NONE || bits.getValue() == null) {
+			if (packed == null) {
 				for (int i = 0; i < la.length; i++) {
 					table.getItems().add(new Row(i, la[i]));
 				}
 			} else {
-				for (int i = 0; i < values.length; i++) {
-					table.getItems().add(new Row(i, values[i]));
+				for (int i = 0; i < packed.size(); i++) {
+					table.getItems().add(new Row(i, packed.get(i)));
 				}
 			}
 		}
@@ -325,28 +290,8 @@ public class EditArrayDialog extends Dialog<NBTTreeView.EditArrayResult> {
 
 		void setValue(Number value) {
 			this.value = value;
-			// update handle AND values
-			if (handle instanceof long[] hndl && bits.getValue() != BitCount.NONE && bits.getValue() != null) {
-				if (overlapping.isSelected()) {
-					int bits = EditArrayDialog.this.bits.getValue().bits;
-					double blockStatesIndex = index / ((double) values.length / hndl.length);
-					int longIndex = (int) blockStatesIndex;
-					int startBit = (int) ((blockStatesIndex - (double) longIndex) * 64D);
-					if (startBit + bits > 64) {
-						hndl[longIndex] = Bits.setBits(value.shortValue(), hndl[longIndex], startBit, 64);
-						hndl[longIndex + 1] = Bits.setBits(value.shortValue() >> (64 - startBit),
-								hndl[longIndex + 1], 0, startBit + bits - 64);
-					} else {
-						hndl[longIndex] = Bits.setBits(value.shortValue(), hndl[longIndex], startBit, startBit + bits);
-					}
-				} else {
-					int bits = EditArrayDialog.this.bits.getValue().bits;
-					int indicesPerLong = (int) (64D / bits);
-					int blockStatesIndex = index / indicesPerLong;
-					int startBit = (index % indicesPerLong) * bits;
-					hndl[blockStatesIndex] = Bits.setBits(value.longValue(), hndl[blockStatesIndex], startBit, startBit + bits);
-				}
-				values[index] = value.shortValue();
+			if (packed != null) {
+				packed.set(index, value.longValue());
 			} else {
 				switch (handle) {
 				case long[] longs -> longs[index] = value.longValue();
