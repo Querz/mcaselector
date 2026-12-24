@@ -36,17 +36,6 @@ public final class ImportJob extends ProcessDataJob {
 
 	public static void importChunks(WorldDirectories source, Progress progressChannel, boolean cli, boolean overwrite, Selection sourceSelection, Selection targetSelection, List<Range> ranges, Point3i offset, DataProperty<Map<Point2i, RegionDirectories>> tempFiles) {
 		try {
-			WorldDirectories wd = ConfigProvider.WORLD.getWorldDirs();
-			RegionDirectories[] rd = wd.listRegions(targetSelection);
-			if (rd == null || rd.length == 0) {
-				if (cli) {
-					progressChannel.done("no files");
-				} else {
-					progressChannel.done(Translation.DIALOG_PROGRESS_NO_FILES.toString());
-				}
-				return;
-			}
-
 			JobHandler.clearQueues();
 
 			if (cli) {
@@ -62,13 +51,19 @@ public final class ImportJob extends ProcessDataJob {
 			}
 			tempFiles.set(tempFilesMap);
 
-
 			// map all target regions to the source regions they will need to get data from for the import
 			// all map values will either have 1, 2 or 4 entries
 			Long2ObjectOpenHashMap<LongSet> targetMapping = createTargetSourceMapping(source.getRegion(), sourceSelection, targetSelection, offset.toPoint2i());
 
+			// Import can create new regions. Only the mapped source files determine
+			// whether there are jobs, even when the destination is empty.
+			if (targetMapping.isEmpty()) {
+				progressChannel.done(cli ? "no files" : Translation.DIALOG_PROGRESS_NO_FILES.toString());
+				return;
+			}
 			progressChannel.setMax(targetMapping.size());
-			progressChannel.updateProgress(rd[0].getLocationAsFileName(), 0);
+			Point2i firstTarget = new Point2i(targetMapping.keySet().iterator().nextLong());
+			progressChannel.updateProgress(FileHelper.createMCAFileName(firstTarget), 0);
 
 			Consumer<Throwable> errorHandler = t -> progressChannel.incrementProgress("error");
 
