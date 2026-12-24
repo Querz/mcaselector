@@ -467,12 +467,17 @@ public class ChunkFilter_21w43a {
 	public static class Sections extends ChunkFilter_15w32a.Sections {
 
 		@Override
+		public ListTag getSections(ChunkData data) {
+			return Helper.tagFromCompound(Helper.getRegion(data), "sections");
+		}
+
+		@Override
 		public void deleteSections(ChunkData data, List<Range> ranges) {
 			switch (Helper.getRegion(data).getString("Status")) {
 			case "light", "spawn", "heightmaps", "full" -> Helper.getRegion(data).putString("Status", "features");
 			default -> {return;}
 			}
-			ListTag sections = Helper.tagFromCompound(Helper.getRegion(data), "sections");
+			ListTag sections = getSections(data);
 			if (sections == null) {
 				return;
 			}
