@@ -83,6 +83,7 @@ public class ChunkFilter_20w13a {
 					applyOffsetToVillagerMemory(Helper.tagFromCompound(memories, "minecraft:meeting_point"), offset);
 					applyOffsetToVillagerMemory(Helper.tagFromCompound(memories, "minecraft:home"), offset);
 					applyOffsetToVillagerMemory(Helper.tagFromCompound(memories, "minecraft:job_site"), offset);
+					applyOffsetToVillagerMemory(Helper.tagFromCompound(memories, "minecraft:potential_job_site"), offset);
 				}
 				break;
 			case "minecraft:pillager":

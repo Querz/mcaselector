@@ -123,6 +123,7 @@ public class ChunkFilter_20w45a {
 					Relocate.instance.applyOffsetToVillagerMemory(Helper.tagFromCompound(memories, "minecraft:meeting_point"), o);
 					Relocate.instance.applyOffsetToVillagerMemory(Helper.tagFromCompound(memories, "minecraft:home"), o);
 					Relocate.instance.applyOffsetToVillagerMemory(Helper.tagFromCompound(memories, "minecraft:job_site"), o);
+					Relocate.instance.applyOffsetToVillagerMemory(Helper.tagFromCompound(memories, "minecraft:potential_job_site"), o);
 				}
 			});
 			BiConsumer<CompoundTag, Point3i> pillagers = (e, o) -> {
