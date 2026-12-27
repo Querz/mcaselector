@@ -568,14 +568,19 @@ public class ChunkFilter_15w32a {
 
 		@Override
 		public ByteTag getLightPopulated(ChunkData data) {
-			return Helper.tagFromLevelFromRoot(Helper.getRegion(data), "LightPopulated");
+			Tag flag = Helper.tagFromLevelFromRoot(Helper.getRegion(data), "LightPopulated");
+			// Earlier versions of MCA Selector wrote this flag as a long.
+			if (flag instanceof LongTag old && (old.asLong() == 0 || old.asLong() == 1)) {
+				return ByteTag.valueOf(old.asByte());
+			}
+			return flag instanceof ByteTag value ? value : null;
 		}
 
 		@Override
 		public void setLightPopulated(ChunkData data, byte lightPopulated) {
 			CompoundTag level = Helper.levelFromRoot(Helper.getRegion(data));
 			if (level != null) {
-				level.putLong("LightPopulated", lightPopulated);
+				level.putByte("LightPopulated", lightPopulated);
 			}
 		}
 
