@@ -59,7 +59,7 @@ public class PathOverlay extends AmountOverlay {
 					return 0;
 				}
 			} else if (node instanceof Index index) {
-				if (current instanceof ListTag l) {
+				if (current instanceof ListTag l && index.index < l.size()) {
 					current = l.get(index.index);
 				} else {
 					return 0;

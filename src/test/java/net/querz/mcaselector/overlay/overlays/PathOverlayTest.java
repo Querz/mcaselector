@@ -7,6 +7,7 @@ import net.querz.mcaselector.overlay.OverlayParser;
 import net.querz.mcaselector.util.exception.ParseException;
 import net.querz.mcaselector.util.point.Point2i;
 import net.querz.nbt.CompoundTag;
+import net.querz.nbt.ListTag;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -33,6 +34,27 @@ class PathOverlayTest {
 			{"root":"region","path":["[2147483648]","value"]}
 			""").getAsJsonObject());
 		assertEquals(0, saved.parseValue(data));
+	}
+
+	@Test
+	void missingListElementsReturnZeroForValidIndices() {
+		CompoundTag entry = new CompoundTag();
+		entry.putInt("value", 76);
+		ListTag list = new ListTag();
+		list.add(entry);
+		CompoundTag root = new CompoundTag();
+		root.put("list", list);
+		RegionChunk chunk = new RegionChunk(new Point2i(0, 0));
+		chunk.setData(root);
+		ChunkData data = new ChunkData(chunk, null, null, false);
+
+		PathOverlay overlay = new PathOverlay();
+		assertTrue(overlay.setMultiValuesString("region/list/[0]/value"));
+		assertEquals(76, overlay.parseValue(data));
+		assertTrue(overlay.setMultiValuesString("region/list/[1]/value"));
+		assertEquals(0, overlay.parseValue(data));
+		assertTrue(overlay.setMultiValuesString("region/list/[2147483647].size"));
+		assertEquals(0, overlay.parseValue(data));
 	}
 
 	@Test
