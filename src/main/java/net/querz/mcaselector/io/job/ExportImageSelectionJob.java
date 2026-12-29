@@ -99,7 +99,11 @@ public final class ExportImageSelectionJob extends ProcessDataJob {
 
 		Image overlay = null;
 		if (overlayPool != null && overlayPool.getParser() != null) {
-			// load overlay image
+			// The renderer reads int and long arrays as raw bytes. Let ParseDataJob
+			// load typed arrays for overlays that can inspect them, as on a cache hit.
+			switch (overlayPool.getParser().getType()) {
+				case AVERAGE_HEIGHT, BLOCK_AMOUNT, PATH, SCRIPT -> mcaFile = null;
+			}
 			overlay = overlayPool.getImage(getRegionDirectories().getLocation(), mcaFile, null, null);
 			// scale up
 			BufferedImage scaled = ImageHelper.scaleImage(SwingFXUtils.fromFXImage(overlay, null), 512, ConfigProvider.WORLD.getSmoothOverlays());
