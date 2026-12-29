@@ -284,7 +284,7 @@ public class ChunkFilter_21w06a {
 		@Override
 		public void replaceBlocks(ChunkData data, Map<String, ChunkFilter.BlockReplaceData> replace) {
 			CompoundTag level = Helper.levelFromRoot(Helper.getRegion(data));
-			ListTag sections = Helper.tagFromLevelFromRoot(level, "Sections");
+			ListTag sections = Helper.tagFromCompound(level, "Sections");
 			if (sections == null) {
 				return;
 			}
