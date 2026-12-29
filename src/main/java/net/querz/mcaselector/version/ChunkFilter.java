@@ -211,6 +211,31 @@ public interface ChunkFilter {
 
 	interface MergePOI extends Merge {}
 
+	// One cache per replaceBlocks call. Names repeat across sections, and
+	// every matching rule applies in iteration order to the original name.
+	final class BlockReplacements {
+		private final Map<String, BlockReplaceData> rules;
+		private final Map<String, BlockReplaceData[]> matches = new HashMap<>();
+
+		public BlockReplacements(Map<String, BlockReplaceData> rules) {
+			this.rules = rules;
+		}
+
+		public BlockReplaceData[] forName(String name) {
+			return matches.computeIfAbsent(name, this::findMatches);
+		}
+
+		private BlockReplaceData[] findMatches(String name) {
+			List<BlockReplaceData> result = new ArrayList<>();
+			for (Map.Entry<String, BlockReplaceData> rule : rules.entrySet()) {
+				if (name.matches(rule.getKey())) {
+					result.add(rule.getValue());
+				}
+			}
+			return result.toArray(BlockReplaceData[]::new);
+		}
+	}
+
 	class BlockReplaceData {
 
 		private String name;

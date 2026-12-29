@@ -86,6 +86,7 @@ public class ChunkFilter_17w47a {
 			pos = pos.chunkToBlock();
 
 			int dataVersion = Helper.getDataVersion(Helper.getRegion(data));
+			ChunkFilter.BlockReplacements replacements = new ChunkFilter.BlockReplacements(replace);
 
 			// handle the special case when someone wants to replace air with something else
 			if (replace.containsKey("minecraft:air")) {
@@ -140,12 +141,7 @@ public class ChunkFilter_17w47a {
 				for (int i = 0; i < 4096; i++) {
 					CompoundTag blockState = getBlockAt(i, blockStates, palette);
 
-					for (Map.Entry<String, ChunkFilter.BlockReplaceData> entry : replace.entrySet()) {
-						if (!blockState.getString("Name").matches(entry.getKey())) {
-							continue;
-						}
-						ChunkFilter.BlockReplaceData replacement = entry.getValue();
-
+					for (ChunkFilter.BlockReplaceData replacement : replacements.forName(blockState.getString("Name"))) {
 						try {
 							blockStates = setBlockAt(i, replacement.getState(dataVersion), blockStates, palette);
 						} catch (Exception ex) {
