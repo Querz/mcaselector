@@ -912,11 +912,10 @@ public class ChunkFilter_21w43a {
 
 		@Override
 		public void deleteEntities(ChunkData data, List<Range> ranges) {
-			ListTag entities = Helper.tagFromLevelFromRoot(Helper.getEntities(data), "Entities", null);
-			deleteEntities(entities, ranges);
+			deleteEntities(getEntities(data), ranges);
 
 			// delete proto-entities
-			ListTag protoEntities = Helper.tagFromLevelFromRoot(Helper.getRegion(data), "entities", null);
+			ListTag protoEntities = Helper.tagFromCompound(Helper.getRegion(data), "entities");
 			deleteEntities(protoEntities, ranges);
 		}
 	}
