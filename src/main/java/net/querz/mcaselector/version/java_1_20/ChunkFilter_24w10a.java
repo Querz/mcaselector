@@ -28,13 +28,9 @@ public class ChunkFilter_24w10a {
 			switch (id) {
 			case "minecraft:compass":
 				CompoundTag lodestoneTracker = Helper.tagFromCompound(components, "minecraft:lodestone_tracker");
-				if (lodestoneTracker != null) {
-					CompoundTag target = Helper.tagFromCompound(lodestoneTracker, "target");
-					IntArrayTag pos = target.getIntArrayTag("pos");
-					if (pos != null) {
-						Helper.applyOffsetToIntArrayPos(pos, offset);
-					}
-				}
+				CompoundTag target = Helper.tagFromCompound(lodestoneTracker, "target");
+				IntArrayTag pos = Helper.tagFromCompound(target, "pos");
+				Helper.applyOffsetToIntArrayPos(pos, offset);
 				break;
 			}
 
