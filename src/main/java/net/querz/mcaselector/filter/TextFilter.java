@@ -7,7 +7,8 @@ public abstract class TextFilter<T> extends Filter<T> {
 	private static final Comparator[] comparators = {
 			Comparator.CONTAINS,
 			Comparator.CONTAINS_NOT,
-			Comparator.INTERSECTS
+			Comparator.INTERSECTS,
+			Comparator.INTERSECTS_NOT
 	};
 
 	protected T value;
