@@ -885,19 +885,35 @@ public class ChunkFilter_21w43a {
 
 		@Override
 		public void forceBlending(ChunkData data) {
-			int min = 0, max = 0;
 			CompoundTag root = Helper.getRegion(data);
 			ListTag sections = Helper.tagFromCompound(root, "sections");
 			if (sections == null) {
 				return;
 			}
+			// PostProcessing has one row per build section, even for omitted air sections.
+			// The section list can also include light data outside the build limits.
+			int min = -4, max = 20;
+			boolean hasRange = false;
+			if (root.get("yPos") instanceof IntTag origin && origin.asInt() >= Byte.MIN_VALUE) {
+				min = Math.min(min, origin.asInt());
+				if (root.get("PostProcessing") instanceof ListTag rows && !rows.isEmpty()
+						&& rows.getElementType() == Tag.Type.LIST && origin.asInt() <= Byte.MAX_VALUE + 1 - rows.size()) {
+					min = origin.asInt();
+					max = min + rows.size();
+					hasRange = true;
+				}
+			}
 			for (CompoundTag section : sections.iterateType(CompoundTag.class)) {
+				boolean terrain = section.containsKey("block_states") || section.containsKey("biomes");
+				if (!terrain && hasRange) {
+					continue;
+				}
+				// Even with missing or incomplete rows, include the top terrain
+				// section. BlendingData treats max_section as an exclusive bound.
 				int y = Helper.numberFromCompound(section, "Y", 0).intValue();
 				min = Math.min(y, min);
-				max = Math.max(y, max);
+				max = Math.max(terrain ? y + 1 : y, max);
 			}
-			min = Math.min(min, -4);
-			max = Math.max(max, 20);
 			CompoundTag blendingData = new CompoundTag();
 			blendingData.putInt("min_section", min);
 			blendingData.putInt("max_section", max);
