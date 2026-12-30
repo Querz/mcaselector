@@ -7,12 +7,19 @@ on:
     branches: [master]
     types: [published]
 
+permissions:
+  contents: read
+
 jobs:
   publish-windows:
     runs-on: windows-latest
+    permissions:
+      contents: write # upload the release assets
     steps:
       - name: Checkout code
         uses: actions/checkout@v6.0.2
+        with:
+          persist-credentials: false
 
       - name: Set up JDK 21
         uses: actions/setup-java@v5.2.0
@@ -116,6 +123,8 @@ jobs:
 
   publish-unix:
     runs-on: ${{ matrix.os }}
+    permissions:
+      contents: write # upload the release assets
     container:
       image: ${{ matrix.container_image }}
     strategy:
@@ -152,6 +161,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v6.0.2
+        with:
+          persist-credentials: false
 
       - name: Install Dependencies (DEB)
         if: matrix.type == 'deb'
