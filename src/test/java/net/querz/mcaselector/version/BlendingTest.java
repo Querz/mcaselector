@@ -4,6 +4,7 @@ import net.querz.mcaselector.io.mca.ChunkData;
 import net.querz.mcaselector.io.mca.RegionChunk;
 import net.querz.mcaselector.util.point.Point2i;
 import net.querz.mcaselector.version.java_1_18.ChunkFilter_21w43a;
+import net.querz.mcaselector.version.mapping.registry.BiomeRegistry;
 import net.querz.nbt.CompoundTag;
 import net.querz.nbt.ListTag;
 import org.junit.jupiter.api.Test;
@@ -30,13 +31,17 @@ class BlendingTest {
 		return tag;
 	}
 
-	private void checkBounds(int min, int end) {
+	private ChunkData data() {
 		root.put("sections", sections);
-		root.put("Heightmaps", new CompoundTag());
-		root.putByte("isLightOn", (byte) 1);
 		RegionChunk chunk = new RegionChunk(new Point2i(0, 0));
 		chunk.setData(root);
-		new ChunkFilter_21w43a.Blending().forceBlending(new ChunkData(chunk, null, null, true));
+		return new ChunkData(chunk, null, null, true);
+	}
+
+	private void checkBounds(int min, int end) {
+		root.put("Heightmaps", new CompoundTag());
+		root.putByte("isLightOn", (byte) 1);
+		new ChunkFilter_21w43a.Blending().forceBlending(data());
 		CompoundTag bounds = (CompoundTag) root.get("blending_data");
 		assertEquals(min, bounds.getInt("min_section"));
 		assertEquals(end, bounds.getInt("max_section"));
@@ -51,6 +56,42 @@ class BlendingTest {
 		section(-5).putByteArray("BlockLight", new byte[2048]);
 		section(0).put("block_states", new CompoundTag());
 		section(20).putByteArray("SkyLight", new byte[2048]);
+		checkBounds(-4, 20);
+	}
+
+	private void forceForest() {
+		new ChunkFilter_21w43a.Biomes().forceBiome(data(), new BiomeRegistry.BiomeIdentifier("minecraft:forest"));
+	}
+
+	@Test
+	void forcedBiomeBeforeBlendingKeepsOnlyInteriorPalettes() {
+		height(-4, 24);
+		CompoundTag lower = section(-5);
+		lower.putByteArray("BlockLight", new byte[2048]);
+		CompoundTag middle = section(0);
+		middle.putByteArray("SkyLight", new byte[2048]);
+		CompoundTag upper = section(20);
+		upper.putByteArray("SkyLight", new byte[2048]);
+		forceForest();
+		assertFalse(lower.containsKey("biomes"));
+		assertTrue(middle.containsKey("biomes"));
+		assertFalse(upper.containsKey("biomes"));
+		checkBounds(-4, 20);
+	}
+
+	@Test
+	void forcedBiomeWithNoHeightKeepsLightOnlySections() {
+		CompoundTag lower = section(-5);
+		lower.putByteArray("SkyLight", new byte[2048]);
+		CompoundTag light = section(20);
+		light.putByteArray("BlockLight", new byte[2048]);
+		CompoundTag terrain = section(19);
+		terrain.putByteArray("BlockLight", new byte[2048]);
+		terrain.put("block_states", new CompoundTag());
+		forceForest();
+		assertFalse(lower.containsKey("biomes"));
+		assertFalse(light.containsKey("biomes"));
+		assertTrue(terrain.containsKey("biomes"));
 		checkBounds(-4, 20);
 	}
 

@@ -448,12 +448,18 @@ public class ChunkFilter_21w43a {
 
 		@Override
 		public void forceBiome(ChunkData data, BiomeRegistry.BiomeIdentifier biome) {
-			ListTag sections = Helper.tagFromCompound(Helper.getRegion(data), "sections");
+			CompoundTag root = Helper.getRegion(data);
+			ListTag sections = Helper.tagFromCompound(root, "sections");
 			if (sections == null) {
 				return;
 			}
 
+			BuildRange range = BuildRange.read(root);
 			for (CompoundTag section : sections.iterateType(CompoundTag.class)) {
+				// A palette on a lighting row would make ForceBlend treat it as terrain.
+				if (isLightingSection(section, range)) {
+					continue;
+				}
 				CompoundTag biomes = new CompoundTag();
 				ListTag newBiomePalette = new ListTag();
 				newBiomePalette.addString(biome.name());
@@ -880,6 +886,37 @@ public class ChunkFilter_21w43a {
 		}
 	}
 
+	private static boolean hasTerrain(CompoundTag section) {
+		return section.containsKey("block_states") || section.containsKey("biomes") || section.containsKey("noise_biomes");
+	}
+
+	private static boolean isLightingSection(CompoundTag section, BuildRange range) {
+		if (hasTerrain(section)) {
+			return false;
+		}
+		if (range != null) {
+			return !range.contains(Helper.numberFromCompound(section, "Y", 0).intValue());
+		}
+		return section.containsKey("BlockLight") || section.containsKey("SkyLight");
+	}
+
+	// PostProcessing has one row per build section, even for omitted air sections.
+	private record BuildRange(int min, int end) {
+
+		static BuildRange read(CompoundTag root) {
+			if (root.get("yPos") instanceof IntTag origin && origin.asInt() >= Byte.MIN_VALUE
+					&& root.get("PostProcessing") instanceof ListTag rows && !rows.isEmpty()
+					&& rows.getElementType() == Tag.Type.LIST && origin.asInt() <= Byte.MAX_VALUE + 1 - rows.size()) {
+				return new BuildRange(origin.asInt(), origin.asInt() + rows.size());
+			}
+			return null;
+		}
+
+		boolean contains(int y) {
+			return y >= min && y < end;
+		}
+	}
+
 	@MCVersionImplementation(2844)
 	public static class Blending implements ChunkFilter.Blending {
 
@@ -890,29 +927,32 @@ public class ChunkFilter_21w43a {
 			if (sections == null) {
 				return;
 			}
-			// PostProcessing has one row per build section, even for omitted air sections.
-			// The section list can also include light data outside the build limits.
+			BuildRange range = BuildRange.read(root);
 			int min = -4, max = 20;
-			boolean hasRange = false;
-			if (root.get("yPos") instanceof IntTag origin && origin.asInt() >= Byte.MIN_VALUE) {
+			if (range != null) {
+				min = range.min();
+				max = range.end();
+			} else if (root.get("yPos") instanceof IntTag origin && origin.asInt() >= Byte.MIN_VALUE) {
 				min = Math.min(min, origin.asInt());
-				if (root.get("PostProcessing") instanceof ListTag rows && !rows.isEmpty()
-						&& rows.getElementType() == Tag.Type.LIST && origin.asInt() <= Byte.MAX_VALUE + 1 - rows.size()) {
-					min = origin.asInt();
-					max = min + rows.size();
-					hasRange = true;
-				}
 			}
+			// Only fall back to light positions when neither a range nor terrain is available.
+			int fallbackMin = min, fallbackMax = max;
+			boolean foundTerrain = false;
 			for (CompoundTag section : sections.iterateType(CompoundTag.class)) {
-				boolean terrain = section.containsKey("block_states") || section.containsKey("biomes");
-				if (!terrain && hasRange) {
+				int y = Helper.numberFromCompound(section, "Y", 0).intValue();
+				if (!hasTerrain(section)) {
+					fallbackMin = Math.min(y, fallbackMin);
+					fallbackMax = Math.max(y, fallbackMax);
 					continue;
 				}
-				// Even with missing or incomplete rows, include the top terrain
-				// section. BlendingData treats max_section as an exclusive bound.
-				int y = Helper.numberFromCompound(section, "Y", 0).intValue();
+				// Include the highest terrain section even with incomplete processing rows.
+				foundTerrain = true;
 				min = Math.min(y, min);
-				max = Math.max(terrain ? y + 1 : y, max);
+				max = Math.max(y + 1, max);
+			}
+			if (range == null && !foundTerrain) {
+				min = fallbackMin;
+				max = fallbackMax;
 			}
 			CompoundTag blendingData = new CompoundTag();
 			blendingData.putInt("min_section", min);
