@@ -1,3 +1,6 @@
+# The actions used here are locked in actions.lock. After changing a "uses:" line, run
+# "gh actions-lock" and commit both files, or the job fails on the missing entry.
+# Install it once with: gh extension install github/gh-actions-lock
 name: Release
 
 on:
@@ -69,19 +72,19 @@ jobs:
         shell: powershell
 
       - name: Upload artifact (exe)
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v7.0.2
         with:
           archive: false
           path: build/inno/Output/Signed/mcaselector-2.9-setup.exe
 
       - name: Upload artifact (min jar)
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v7.0.2
         with:
           archive: false
           path: build/libs/mcaselector-2.9.jar
 
       - name: Upload artifact (fat jar)
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v7.0.2
         with:
           archive: false
           path: build/libs/mcaselector-2.9-all.jar
@@ -195,7 +198,7 @@ jobs:
           mv build/jpackage/*.${{ matrix.type }} build/jpackage/mcaselector-2.9-${{ matrix.arch }}.${{ matrix.type }}
 
       - name: Upload artifact
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v7.0.2
         with:
           archive: false
           path: build/jpackage/*.${{ matrix.type }}
