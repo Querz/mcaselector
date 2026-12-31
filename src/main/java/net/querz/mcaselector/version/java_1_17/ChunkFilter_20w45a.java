@@ -28,8 +28,7 @@ public class ChunkFilter_20w45a {
 
 		@Override
 		public void deleteEntities(ChunkData data, List<Range> ranges) {
-			ListTag entities = Helper.tagFromLevelFromRoot(Helper.getEntities(data), "Entities");
-			deleteEntities(entities, ranges);
+			deleteEntities(getEntities(data), ranges);
 
 			// delete proto-entities
 			ListTag protoEntities = Helper.tagFromLevelFromRoot(Helper.getRegion(data), "Entities");
@@ -42,17 +41,18 @@ public class ChunkFilter_20w45a {
 			}
 			if (ranges == null) {
 				entities.clear();
-			} else {
-				for (int i = 0; i < entities.size(); i++) {
-					CompoundTag entity = entities.getCompound(i);
-					for (Range range : ranges) {
-						ListTag entityPos = Helper.tagFromCompound(entity, "Pos");
-						if (entityPos != null && entityPos.size() == 3) {
-							if (range.contains(entityPos.getInt(1) >> 4)) {
-								entities.remove(i);
-								i--;
-							}
-						}
+				return;
+			}
+			for (int i = entities.size() - 1; i >= 0; i--) {
+				ListTag pos = Helper.tagFromCompound(entities.getCompound(i), "Pos");
+				if (pos == null || pos.size() != 3) {
+					continue;
+				}
+				int sectionY = (int) Math.floor(pos.getDouble(1) / 16);
+				for (Range range : ranges) {
+					if (range.contains(sectionY)) {
+						entities.remove(i);
+						break;
 					}
 				}
 			}
