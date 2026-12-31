@@ -404,17 +404,20 @@ public class Selection implements Serializable, Iterable<Long2ObjectMap.Entry<Ch
 		return result;
 	}
 
+	private void mergeStoredChunks(Selection other) {
+		for (Long2ObjectMap.Entry<ChunkSet> entry : other.selection.long2ObjectEntrySet()) {
+			long r = entry.getLongKey();
+			if (selection.containsKey(r)) {
+				selection.put(r, add(selection.get(r), entry.getValue()));
+			} else {
+				selection.put(r, cloneValue(entry.getValue()));
+			}
+		}
+	}
+
 	public void merge(Selection other) {
 		if (!inverted && !other.inverted) {
-
-			for (Long2ObjectMap.Entry<ChunkSet> entry : other.selection.long2ObjectEntrySet()) {
-				long r = entry.getLongKey();
-				if (selection.containsKey(r)) {
-					selection.put(r, add(selection.get(r), entry.getValue()));
-				} else {
-					selection.put(r, cloneValue(entry.getValue()));
-				}
-			}
+			mergeStoredChunks(other);
 		} else if (inverted && !other.inverted) {
 			// subtract all other chunks from this selection
 			for (Long2ObjectMap.Entry<ChunkSet> entry : other.selection.long2ObjectEntrySet()) {
@@ -494,19 +497,9 @@ public class Selection implements Serializable, Iterable<Long2ObjectMap.Entry<Ch
 					selection.remove(r);
 				}
 			}
-		} else if (inverted && !other.inverted) { // this selection is inverted but the other isn't
-			// add chunks to selection
-			for (Long2ObjectMap.Entry<ChunkSet> entry : other.selection.long2ObjectEntrySet()) {
-				long r = entry.getLongKey();
-				if (!selection.containsKey(r)) {
-					selection.put(r, entry.getValue());
-					continue;
-				}
-				ChunkSet result = selection.get(r);
-				if (result != null) {
-					result.or(entry.getValue());
-				}
-			}
+		} else if (inverted && !other.inverted) {
+			// Subtracting chunks adds them to the exclusions of an inverted selection.
+			mergeStoredChunks(other);
 		} else if (!inverted) { // this selection is not inverted but the other is
 			for (Long2ObjectMap.Entry<ChunkSet> entry : other.selection.long2ObjectEntrySet()) {
 				long r = entry.getLongKey();
