@@ -4,6 +4,7 @@ import net.querz.mcaselector.filter.*;
 import net.querz.mcaselector.io.mca.ChunkData;
 import net.querz.mcaselector.util.point.Point2i;
 import net.querz.mcaselector.util.property.DataProperty;
+import net.querz.mcaselector.selection.ChunkSet;
 import net.querz.mcaselector.selection.Selection;
 import net.querz.mcaselector.version.ChunkFilter;
 import net.querz.mcaselector.version.VersionHandler;
@@ -110,7 +111,9 @@ public class SelectionFilter extends TextFilter<File> implements RegionMatcher {
 			}
 		}
 
-		int selectedChunks = selection.getSelectedChunks(region).size();
+		// Selection represents a fully selected region with a null chunk set.
+		ChunkSet chunks = selection.getSelectedChunks(region);
+		int selectedChunks = chunks == null ? 1024 : chunks.size();
 
 		return switch (getComparator()) {
 			case EQUAL -> selectedChunks == 0 ? MatchType.NONE : selectedChunks == 1024 ? MatchType.FULL : MatchType.PARTIAL;
