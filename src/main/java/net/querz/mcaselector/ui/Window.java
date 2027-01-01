@@ -12,16 +12,27 @@ import net.querz.mcaselector.config.GlobalConfig;
 import net.querz.mcaselector.logging.Logging;
 import net.querz.mcaselector.tile.TileMap;
 import net.querz.mcaselector.io.FileHelper;
+import net.querz.mcaselector.io.WorldDirectories;
 import net.querz.mcaselector.ui.component.OptionBar;
 import net.querz.mcaselector.ui.component.StatusBar;
 import net.querz.mcaselector.ui.component.TileMapBox;
 import net.querz.mcaselector.ui.dialog.PreviewDisclaimerDialog;
 import net.querz.mcaselector.util.validation.ShutdownHooks;
+import java.io.File;
 import java.io.IOException;
 import java.net.URL;
 import java.util.*;
 
 public class Window extends Application {
+
+	private static File initialWorld;
+	private static WorldDirectories initialDirectories;
+
+	public static void launch(File world, WorldDirectories directories) {
+		initialWorld = world;
+		initialDirectories = directories;
+		Application.launch(Window.class);
+	}
 
 	private final int width = 800, height = 600;
 
@@ -153,6 +164,12 @@ public class Window extends Application {
 
 		Logging.updateThreadContext();
 		primaryStage.show();
+
+		if (initialWorld != null) {
+			DialogHelper.openWorld(tileMap, primaryStage, initialWorld);
+		} else if (initialDirectories != null) {
+			DialogHelper.setWorld(initialDirectories, null, tileMap, primaryStage);
+		}
 	}
 
 	public void trackDialog(Dialog<?> dialog) {

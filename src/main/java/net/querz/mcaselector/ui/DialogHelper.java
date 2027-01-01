@@ -631,6 +631,10 @@ public class DialogHelper {
 
 		String lastOpenDirectory = FileHelper.getLastOpenedDirectory("open_world", ConfigProvider.GLOBAL.getMcSavesDir());
 		File file = createDirectoryChooser(lastOpenDirectory).showDialog(primaryStage);
+		openWorld(tileMap, primaryStage, file);
+	}
+
+	static void openWorld(TileMap tileMap, Stage primaryStage, File file) {
 		if (file != null && file.isDirectory()) {
 			List<File> dimensions = FileHelper.detectDimensionDirectories(file);
 			if (dimensions.isEmpty()) {
@@ -655,7 +659,10 @@ public class DialogHelper {
 	}
 
 	public static void setWorld(WorldDirectories worldDirectories, List<File> dimensionDirectories, TileMap tileMap, Stage primaryStage) {
-		ConfigProvider.GLOBAL.addRecentWorld(worldDirectories.getRegion().getParentFile(), dimensionDirectories);
+		// Recent worlds are reopened by detecting standard directories under the world root.
+		if (dimensionDirectories != null) {
+			ConfigProvider.GLOBAL.addRecentWorld(worldDirectories.getRegion().getParentFile(), dimensionDirectories);
+		}
 
 		new ProgressDialog(Translation.DIALOG_PROGRESS_TITLE_LOADING_WORLD, primaryStage).showProgressBar((task) -> {
 			ConfigProvider.loadWorldConfig(worldDirectories, dimensionDirectories);

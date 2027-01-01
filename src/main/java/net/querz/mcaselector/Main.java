@@ -51,6 +51,6 @@ public class Main {
 		Translation.load(ConfigProvider.GLOBAL.getLocale());
 		Locale.setDefault(ConfigProvider.GLOBAL.getLocale());
 
-		Window.launch(Window.class, args);
+		Window.launch(ex.getWorldToOpen(), ex.getDirectoriesToOpen());
 	}
 }
