@@ -6,6 +6,7 @@ import net.querz.mcaselector.util.point.Point3i;
 import net.querz.mcaselector.util.range.Range;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import java.io.EOFException;
 import java.io.IOException;
 import java.io.RandomAccessFile;
 import java.nio.file.Files;
@@ -14,6 +15,56 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 class MCAFileTest {
+
+	@Test
+	void deleteChunkPreservesUnpaddedFinalChunk(@TempDir Path tempDir) throws IOException {
+		Path path = tempDir.resolve("r.0.0.mca");
+		// Two uncompressed empty compounds. The last record has no sector padding.
+		byte[] record = {0, 0, 0, 5, 3, 10, 0, 0, 0};
+		try (RandomAccessFile file = new RandomAccessFile(path.toFile(), "rw")) {
+			file.writeInt(2 << 8 | 1);
+			file.writeInt(3 << 8 | 1);
+			file.seek(4096 + 4);
+			file.writeInt(12345);
+			file.seek(2 * 4096);
+			file.write(record);
+			file.seek(3 * 4096);
+			file.write(record);
+		}
+
+		RegionMCAFile region = new RegionMCAFile(path.toFile());
+		region.loadHeader();
+		region.deleteChunk(0);
+		region.deFragment();
+
+		try (RandomAccessFile file = new RandomAccessFile(path.toFile(), "r")) {
+			assertEquals(3 * 4096, file.length());
+			assertEquals(0, file.readInt());
+			assertEquals(2 << 8 | 1, file.readInt());
+			file.seek(4096 + 4);
+			assertEquals(12345, file.readInt());
+			file.seek(2 * 4096);
+			byte[] sector = new byte[4096];
+			file.readFully(sector);
+			assertArrayEquals(java.util.Arrays.copyOf(record, 4096), sector);
+		}
+	}
+
+	@Test
+	void deFragmentRejectsTruncatedFinalChunk(@TempDir Path tempDir) throws IOException {
+		Path path = tempDir.resolve("r.0.0.mca");
+		try (RandomAccessFile file = new RandomAccessFile(path.toFile(), "rw")) {
+			file.writeInt(2 << 8 | 1);
+			file.seek(2 * 4096);
+			file.writeInt(5);
+			file.write(new byte[]{3, 10, 0, 0});
+		}
+		byte[] original = Files.readAllBytes(path);
+		RegionMCAFile region = new RegionMCAFile(path.toFile());
+		region.loadHeader();
+		assertThrows(EOFException.class, region::deFragment);
+		assertArrayEquals(original, Files.readAllBytes(path));
+	}
 
 	@FunctionalInterface
 	private interface SaveHandler {
