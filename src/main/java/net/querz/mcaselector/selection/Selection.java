@@ -3,6 +3,7 @@ package net.querz.mcaselector.selection;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import net.querz.mcaselector.io.FileHelper;
 import net.querz.mcaselector.io.WorldDirectories;
 import net.querz.mcaselector.util.point.Point2i;
@@ -382,12 +383,10 @@ public class Selection implements Serializable, Iterable<Long2ObjectMap.Entry<Ch
 	}
 
 	public void invertAll() {
+		// removing through the map while iterating over it moves entries around, so some would be skipped or flipped twice
+		selection.long2ObjectEntrySet().removeIf(e -> e.getValue() == null);
 		for (Long2ObjectMap.Entry<ChunkSet> entry : selection.long2ObjectEntrySet()) {
-			if (entry.getValue() == null) {
-				selection.remove(entry.getLongKey());
-			} else {
-				selection.put(entry.getLongKey(), entry.getValue().flip());
-			}
+			entry.setValue(entry.getValue().flip());
 		}
 	}
 
@@ -455,21 +454,22 @@ public class Selection implements Serializable, Iterable<Long2ObjectMap.Entry<Ch
 			inverted = true;
 		} else { // both are inverted
 
-			for (Long2ObjectMap.Entry<ChunkSet> entry : selection.long2ObjectEntrySet()) {
+			for (ObjectIterator<Long2ObjectMap.Entry<ChunkSet>> it = selection.long2ObjectEntrySet().iterator(); it.hasNext(); ) {
+				Long2ObjectMap.Entry<ChunkSet> entry = it.next();
 				long r = entry.getLongKey();
 				if (!other.selection.containsKey(r)) {
 					// region does not exist in other selection, so it is fully marked.
 					// we have to delete it from this selection to mark it too.
-					selection.remove(r);
+					it.remove();
 				} else {
 					// region exists in other selection so we need to union them
 					ChunkSet union = union(entry.getValue(), other.selection.get(r));
 					// and put it in this selection
 					if (union != null && union.isEmpty()) {
 						// the union is completely selected, so we remove this region to fully mark it
-						selection.remove(r);
+						it.remove();
 					} else {
-						selection.put(r, union);
+						entry.setValue(union);
 					}
 				}
 			}
