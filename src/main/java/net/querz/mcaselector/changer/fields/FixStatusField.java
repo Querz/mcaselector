@@ -28,7 +28,7 @@ public class FixStatusField extends BooleanField {
 		StringTag status = statusFilter.getStatus(data);
 		ChunkFilter.Sections sectionFilter = VersionHandler.getImpl(data, ChunkFilter.Sections.class);
 
-		if (empty.equals(status.getValue())) {
+		if (status != null && empty.equals(status.getValue())) {
 			ListTag sections = sectionFilter.getSections(data);
 			if (sections == null) {
 				return;
