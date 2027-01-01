@@ -60,7 +60,8 @@ brown_concrete;251;12
 brown_concrete_powder;252;12
 brown_glazed_terracotta;247;0,1,2,3
 brown_mushroom;39;0
-brown_mushroom_block;99;1,2,3,4,5,6,7,8,9,10
+brown_mushroom_block;99;1,2,3,4,5,6,7,8,9
+brown_mushroom_block;99;0,14
 brown_shulker_box;231;0,1,2,3,4,5
 brown_stained_glass;95;12
 brown_stained_glass_pane;160;12
@@ -257,6 +258,8 @@ mossy_cobblestone;48;0
 mossy_cobblestone_wall;139;1
 mossy_stone_bricks;98;1
 moving_piston;36;
+mushroom_stem;99;10,15
+mushroom_stem;100;10,15
 mycelium;110;0
 nether_brick_fence;113;0
 nether_brick_slab;44;6
@@ -362,7 +365,8 @@ red_concrete;251;14
 red_concrete_powder;252;14
 red_glazed_terracotta;249;0,1,2,3
 red_mushroom;40;0
-red_mushroom_block;100;1,2,3,4,5,6,7,8,9,10
+red_mushroom_block;100;1,2,3,4,5,6,7,8,9
+red_mushroom_block;100;0,14
 red_nether_bricks;215;0
 red_sand;12;1
 red_sandstone;179;0
