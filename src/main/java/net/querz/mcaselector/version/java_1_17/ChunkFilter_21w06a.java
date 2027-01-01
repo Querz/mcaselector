@@ -265,11 +265,12 @@ public class ChunkFilter_21w06a {
 		}
 
 		protected long[] applyHeightMap(short[] rawHeightmap, int bits) {
-			long[] data = new long[Math.ceilDiv(256, 64 / bits)];
+			int perWord = Long.SIZE / bits;
+			long[] data = new long[Math.ceilDiv(rawHeightmap.length, perWord)];
 			int index = 0;
 			for (int i = 0; i < data.length; i++) {
 				long l = 0L;
-				for (int j = 0; j < bits - 1 && index < 256; j++, index++) {
+				for (int j = 0; j < perWord && index < rawHeightmap.length; j++, index++) {
 					l += ((long) rawHeightmap[index] << (bits * j));
 				}
 				data[i] = l;
