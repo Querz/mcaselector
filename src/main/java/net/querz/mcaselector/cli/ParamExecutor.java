@@ -61,6 +61,7 @@ public final class ParamExecutor {
 			.longOpt("mode")
 			.desc("""
 				The mode to run. Available modes are:
+				open       Open a world in the GUI using --world or --region [--poi ...] [--entities ...]
 				select     Create a selection from a filter query and save it as a CSV file
 				export     Export chunks based on a filter query and/or a selection
 				import     Import chunks with an optional offset
@@ -297,6 +298,16 @@ public final class ParamExecutor {
 
 	private final String[] args;
 	private CommandLine line = null;
+	private File worldToOpen;
+	private WorldDirectories directoriesToOpen;
+
+	public File getWorldToOpen() {
+		return worldToOpen;
+	}
+
+	public WorldDirectories getDirectoriesToOpen() {
+		return directoriesToOpen;
+	}
 
 	public ParamExecutor(String[] args) {
 		if (Arrays.asList(args).contains("--use-alternative-command-parsing")) {
@@ -350,6 +361,20 @@ public final class ParamExecutor {
 		}
 
 		try {
+			if ("open".equals(line.getOptionValue("mode"))) {
+				if (line.hasOption("world") && (line.hasOption("region") || line.hasOption("poi") || line.hasOption("entities"))) {
+					directoriesToOpen = parseWorldDirectories("");
+					directoriesToOpen.setRegion(directoriesToOpen.getRegion().getAbsoluteFile());
+				} else if (line.hasOption("region")) {
+					directoriesToOpen = new WorldDirectories(parseDirectory("region"),
+						line.hasOption("poi") ? parseDirectory("poi") : null,
+						line.hasOption("entities") ? parseDirectory("entities") : null);
+				} else {
+					worldToOpen = parseDirectory("world");
+				}
+				return null;
+			}
+
 			parseConfig();
 
 			LOGGER.debug("raw args: {}", Arrays.toString(args));
@@ -481,6 +506,15 @@ public final class ParamExecutor {
 		} else {
 			throw new ParseException(String.format("invalid boolean value %s for %s", value, key));
 		}
+	}
+
+	private File parseDirectory(String name) throws ParseException {
+		if (!line.hasOption(name)) {
+			throw new ParseException(String.format("missing mandatory %s parameter", name));
+		}
+		File dir = new File(line.getOptionValue(name)).getAbsoluteFile();
+		checkDir(dir, name);
+		return dir;
 	}
 
 	private WorldDirectories parseWorldDirectories(String prefix) throws ParseException {
