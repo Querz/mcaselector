@@ -104,10 +104,12 @@ public class ChunkFilter_19w11a {
 		}
 
 		protected void applyOffsetToVillagerMemory(CompoundTag memory, Point3i offset) {
-			IntArrayTag mPos = Helper.tagFromCompound(memory, "pos");
+			// memories are wrapped in a "value" tag since 20w07a
+			CompoundTag globalPos = Helper.tagFromCompound(memory, "value", memory);
+			IntArrayTag mPos = Helper.tagFromCompound(globalPos, "pos");
 			Helper.applyOffsetToIntArrayPos(mPos, offset);
 			if (mPos == null) {
-				ListTag lPos = Helper.tagFromCompound(memory, "pos");
+				ListTag lPos = Helper.tagFromCompound(globalPos, "pos");
 				Helper.applyOffsetToIntListPos(lPos, offset);
 			}
 		}

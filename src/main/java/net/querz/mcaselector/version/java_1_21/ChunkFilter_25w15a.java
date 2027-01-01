@@ -3,8 +3,8 @@ package net.querz.mcaselector.version.java_1_21;
 import net.querz.mcaselector.util.point.Point3i;
 import net.querz.mcaselector.version.Helper;
 import net.querz.mcaselector.version.MCVersionImplementation;
-import net.querz.mcaselector.version.java_1_17.ChunkFilter_21w06a;
 import net.querz.mcaselector.version.java_1_18.ChunkFilter_21w37a;
+import net.querz.mcaselector.version.java_1_20.ChunkFilter_24w10a;
 import net.querz.nbt.CompoundTag;
 import net.querz.nbt.DoubleTag;
 import net.querz.nbt.IntArrayTag;
@@ -85,6 +85,7 @@ public class ChunkFilter_25w15a {
 						Relocate.instance.applyOffsetToVillagerMemory(Helper.tagFromCompound(memories, "minecraft:meeting_point"), offset);
 						Relocate.instance.applyOffsetToVillagerMemory(Helper.tagFromCompound(memories, "minecraft:home"), offset);
 						Relocate.instance.applyOffsetToVillagerMemory(Helper.tagFromCompound(memories, "minecraft:job_site"), offset);
+						Relocate.instance.applyOffsetToVillagerMemory(Helper.tagFromCompound(memories, "minecraft:potential_job_site"), offset);
 					}
 					break;
 				case "minecraft:pillager":
@@ -147,11 +148,13 @@ public class ChunkFilter_25w15a {
 		}
 	}
 
-	protected static class Relocate extends ChunkFilter_21w06a.Relocate {
+	@MCVersionImplementation(4422)
+	public static class Relocate extends ChunkFilter_24w10a.Relocate {
 
 		static Relocate instance;
 
 		public Relocate() {
+			// will be instantiated by the VersionHandler
 			instance = this;
 		}
 
