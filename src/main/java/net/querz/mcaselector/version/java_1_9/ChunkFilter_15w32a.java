@@ -81,6 +81,11 @@ public class ChunkFilter_15w32a {
 	@MCVersionImplementation(100)
 	public static class Biomes implements ChunkFilter.Biomes {
 
+		private static int biomeID(byte value) {
+			// Keep the invalid biome sentinel, but read IDs like 165 as unsigned.
+			return value == -1 ? -1 : Byte.toUnsignedInt(value);
+		}
+
 		@Override
 		public boolean matchBiomes(ChunkData data, Collection<BiomeRegistry.BiomeIdentifier> biomes) {
 			ByteArrayTag biomesTag = Helper.tagFromLevelFromRoot(Helper.getRegion(data), "Biomes");
@@ -91,7 +96,7 @@ public class ChunkFilter_15w32a {
 			filterLoop:
 			for (BiomeRegistry.BiomeIdentifier identifier : biomes) {
 				for (byte dataID : biomesTag.getValue()) {
-					if (identifier.matches(dataID)) {
+					if (identifier.matches(biomeID(dataID))) {
 						continue filterLoop;
 					}
 				}
@@ -109,7 +114,7 @@ public class ChunkFilter_15w32a {
 
 			for (BiomeRegistry.BiomeIdentifier identifier : biomes) {
 				for (byte dataID : biomesTag.getValue()) {
-					if (identifier.matches(dataID)) {
+					if (identifier.matches(biomeID(dataID))) {
 						return true;
 					}
 				}
