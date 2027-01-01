@@ -35,6 +35,9 @@ public class PathOverlay extends AmountOverlay {
 
 	@Override
 	public int parseValue(ChunkData data) {
+		if (path.isEmpty()) {
+			return 0;
+		}
 		return switch (root) {
 			case "region" -> getValue(data.region());
 			case "poi" -> getValue(data.poi());
@@ -56,7 +59,7 @@ public class PathOverlay extends AmountOverlay {
 					return 0;
 				}
 			} else if (node instanceof Index index) {
-				if (current instanceof ListTag l) {
+				if (current instanceof ListTag l && index.index < l.size()) {
 					current = l.get(index.index);
 				} else {
 					return 0;
@@ -116,15 +119,14 @@ public class PathOverlay extends AmountOverlay {
 			String[] last = TextHelper.splitWithEscaping(elements[elements.length - 1], '.', '\\');
 			if (last.length > 1 && last[last.length - 1].equals("size")) {
 				size = true;
-				parseElement(elements[elements.length - 1].substring(0, elements[elements.length - 1].length() - 5));
-			} else {
-				parseElement(elements[elements.length - 1]);
+				return parseElement(elements[elements.length - 1].substring(0, elements[elements.length - 1].length() - 5));
 			}
+			return parseElement(elements[elements.length - 1]);
 		} catch (ParseException e) {
+			path.clear();
 			setMultiValues(new String[0]);
 			return false;
 		}
-		return true;
 	}
 
 	private boolean parseElement(String element) {
@@ -135,6 +137,7 @@ public class PathOverlay extends AmountOverlay {
 				int index = Integer.parseInt(g);
 				path.add(new Index(index));
 			} catch (NumberFormatException ex) {
+				path.clear();
 				setMultiValues(new String[0]);
 				return false;
 			}
@@ -161,8 +164,13 @@ public class PathOverlay extends AmountOverlay {
 	@Override
 	public void readCustomJSON(JsonObject obj) {
 		JsonArray p = OverlayAdapter.get(obj, "path", null, JsonElement::getAsJsonArray);
+		path.clear();
 		if (p != null) {
-			p.forEach(e -> parseElement(e.getAsString()));
+			for (JsonElement e : p) {
+				if (!parseElement(e.getAsString())) {
+					return;
+				}
+			}
 		}
 		root = OverlayAdapter.get(obj, "root", "", JsonElement::getAsString);
 		size = OverlayAdapter.get(obj, "size", false, JsonElement::getAsBoolean);

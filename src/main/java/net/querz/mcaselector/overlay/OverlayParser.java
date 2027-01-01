@@ -36,8 +36,7 @@ public class OverlayParser {
 		Overlay o = t.instance();
 		o.setMin(min);
 		o.setMax(max);
-		o.setMultiValuesString(data);
-		if (!o.isValid()) {
+		if (!o.setMultiValuesString(data) || !o.isValid()) {
 			throw new ParseException("failed to parse values for " + type + " overlay");
 		}
 		o.setMinHue(minHue);
