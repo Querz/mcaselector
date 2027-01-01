@@ -85,6 +85,7 @@ public class ChunkFilter_26_3_snapshot_7 {
 			pos = pos.chunkToBlock();
 
 			int dataVersion = Helper.getDataVersion(Helper.getRegion(data));
+			ChunkFilter.BlockReplacements replacements = new ChunkFilter.BlockReplacements(replace);
 
 			Range sectionRange = Helper.findSectionRange(Helper.getRegion(data), sections);
 
@@ -146,12 +147,7 @@ public class ChunkFilter_26_3_snapshot_7 {
 				for (int i = 0; i < 4096; i++) {
 					Tag blockState = getBlockTagAt(i, blockStates, palette);
 
-					for (Map.Entry<String, ChunkFilter.BlockReplaceData> entry : replace.entrySet()) {
-						if (!Helper.getBlockID(blockState, "").matches(entry.getKey())) {
-							continue;
-						}
-						ChunkFilter.BlockReplaceData replacement = entry.getValue();
-
+					for (ChunkFilter.BlockReplaceData replacement : replacements.forName(Helper.getBlockID(blockState, ""))) {
 						try {
 							blockStates = setBlockAt(i, replacement.getState(dataVersion), blockStates, palette);
 						} catch (Exception ex) {

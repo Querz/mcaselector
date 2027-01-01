@@ -284,7 +284,7 @@ public class ChunkFilter_21w06a {
 		@Override
 		public void replaceBlocks(ChunkData data, Map<String, ChunkFilter.BlockReplaceData> replace) {
 			CompoundTag level = Helper.levelFromRoot(Helper.getRegion(data));
-			ListTag sections = Helper.tagFromLevelFromRoot(level, "Sections");
+			ListTag sections = Helper.tagFromCompound(level, "Sections");
 			if (sections == null) {
 				return;
 			}
@@ -296,6 +296,7 @@ public class ChunkFilter_21w06a {
 			pos = pos.chunkToBlock();
 
 			int dataVersion = Helper.getDataVersion(Helper.getRegion(data));
+			ChunkFilter.BlockReplacements replacements = new ChunkFilter.BlockReplacements(replace);
 
 			Range sectionRange = Helper.findSectionRange(level, sections);
 
@@ -352,12 +353,7 @@ public class ChunkFilter_21w06a {
 				for (int i = 0; i < 4096; i++) {
 					CompoundTag blockState = getBlockAt(i, blockStates, palette);
 
-					for (Map.Entry<String, ChunkFilter.BlockReplaceData> entry : replace.entrySet()) {
-						if (!blockState.getString("Name").matches(entry.getKey())) {
-							continue;
-						}
-						ChunkFilter.BlockReplaceData replacement = entry.getValue();
-
+					for (ChunkFilter.BlockReplaceData replacement : replacements.forName(blockState.getString("Name"))) {
 						try {
 							blockStates = setBlockAt(i, replacement.getState(dataVersion), blockStates, palette);
 						} catch (Exception ex) {
