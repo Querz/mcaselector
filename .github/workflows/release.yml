@@ -1,3 +1,6 @@
+# The actions used here are locked in actions.lock. After changing a "uses:" line, run
+# "gh actions-lock" and commit both files, or the job fails on the missing entry.
+# Install it once with: gh extension install github/gh-actions-lock
 name: Release
 
 on:
@@ -7,12 +10,19 @@ on:
     branches: [master]
     types: [published]
 
+permissions:
+  contents: read
+
 jobs:
   publish-windows:
     runs-on: windows-latest
+    permissions:
+      contents: write # upload the release assets
     steps:
       - name: Checkout code
         uses: actions/checkout@v6.0.2
+        with:
+          persist-credentials: false
 
       - name: Set up JDK 21
         uses: actions/setup-java@v5.2.0
@@ -62,19 +72,19 @@ jobs:
         shell: powershell
 
       - name: Upload artifact (exe)
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v7.0.2
         with:
           archive: false
           path: build/inno/Output/Signed/mcaselector-2.9-setup.exe
 
       - name: Upload artifact (min jar)
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v7.0.2
         with:
           archive: false
           path: build/libs/mcaselector-2.9.jar
 
       - name: Upload artifact (fat jar)
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v7.0.2
         with:
           archive: false
           path: build/libs/mcaselector-2.9-all.jar
@@ -116,6 +126,8 @@ jobs:
 
   publish-unix:
     runs-on: ${{ matrix.os }}
+    permissions:
+      contents: write # upload the release assets
     container:
       image: ${{ matrix.container_image }}
     strategy:
@@ -152,6 +164,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v6.0.2
+        with:
+          persist-credentials: false
 
       - name: Install Dependencies (DEB)
         if: matrix.type == 'deb'
@@ -184,7 +198,7 @@ jobs:
           mv build/jpackage/*.${{ matrix.type }} build/jpackage/mcaselector-2.9-${{ matrix.arch }}.${{ matrix.type }}
 
       - name: Upload artifact
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v7.0.2
         with:
           archive: false
           path: build/jpackage/*.${{ matrix.type }}
