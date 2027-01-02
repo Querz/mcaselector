@@ -84,7 +84,8 @@ public class StatusFilter extends TextFilter<StatusRegistry.StatusIdentifier> {
 
 	@Override
 	public String toString() {
-		return "Status " + getComparator().getQueryString() + " " + getFilterValue().getStatusWithNamespace();
+		// Keep underscores and custom status quotes intact when the query is parsed again.
+		return "Status " + getComparator().getQueryString() + " " + escape(getRawValue());
 	}
 
 	@Override
