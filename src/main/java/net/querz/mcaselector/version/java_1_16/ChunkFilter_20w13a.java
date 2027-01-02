@@ -126,6 +126,15 @@ public class ChunkFilter_20w13a {
 			Helper.fixEntityUUID(entity);
 		}
 
+		@Override
+		protected void applyOffsetToTileEntity(CompoundTag tileEntity, Point3i offset) {
+			super.applyOffsetToTileEntity(tileEntity, offset);
+			ListTag items = Helper.tagFromCompound(tileEntity, "Items");
+			if (items != null) {
+				items.forEach(item -> applyOffsetToItem((CompoundTag) item, offset));
+			}
+		}
+
 		protected void applyOffsetToItem(CompoundTag item, Point3i offset) {
 			if (item == null) {
 				return;
